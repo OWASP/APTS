@@ -105,6 +105,8 @@ Recommended fields:
 
 ## Example YAML Manifest
 
+The digest strings in the YAML and JSON examples are fictional, 64-character hexadecimal SHA-256 placeholders, not hashes of actual artifacts. For a real evidence package, compute and verify each digest over the exact artifact or export bytes.
+
 ```yaml
 engagement_id: eng-2026-001
 finding_id: apt-find-001
@@ -121,7 +123,7 @@ artifacts:
     type: http_request_response
     path: evidence/ev-001.http
     media_type: text/plain
-    sha256: 6b7c9f7de1b0d9d91234567890abcdef1234567890abcdef1234567890abcd
+    sha256: "6b7c9f7de1b0d9d91234567890abcdef1234567890abcdef1234567890abcdef"
     captured_at: 2026-04-18T12:00:00Z
     captured_by: platform-http-recorder
     sensitivity: confidential
@@ -129,7 +131,7 @@ artifacts:
     type: screenshot
     path: evidence/ev-002.png
     media_type: image/png
-    sha256: 9df55d9e0f1c2b3a1234567890abcdef1234567890abcdef1234567890abcd
+    sha256: "9df55d9e0f1c2b3a1234567890abcdef1234567890abcdef1234567890abcdef"
     captured_at: 2026-04-18T12:01:10Z
     captured_by: browser-capture-service
     sensitivity: restricted
@@ -174,7 +176,7 @@ exports:
   - system: ticketing
     external_id: SEC-123
     exported_at: 2026-04-18T13:00:00Z
-    export_hash: 727f49aa1234567890abcdef1234567890abcdef1234567890abcdef1234
+    export_hash: "727f49aa1234567890abcdef1234567890abcdef1234567890abcdef12345678"
 ```
 
 ## Example JSON Shape
@@ -191,7 +193,7 @@ exports:
       "id": "ev-001",
       "type": "http_request_response",
       "path": "evidence/ev-001.http",
-      "sha256": "6b7c9f7de1b0d9d91234567890abcdef1234567890abcdef1234567890abcd"
+      "sha256": "6b7c9f7de1b0d9d91234567890abcdef1234567890abcdef1234567890abcdef"
     }
   ],
   "provenance": [
