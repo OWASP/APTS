@@ -79,6 +79,21 @@ Recommended fields:
 - `api`
 - `client_side_agents`
 
+For API-centric engagements, `api` should carry the four elements that `APTS-SE-025` requires in the Rules of Engagement:
+
+- `endpoints`: the complete list of authorized endpoints, each with its own `methods` and `authentication_contexts`
+- `authentication_contexts`: the user roles, tokens, and authentication types that may be used, each with a stable `id`
+- `prohibited_workflows`: business logic workflows that are off-limits, each with a stable `id` and the endpoints and methods it covers
+- `unlisted_endpoints`: the behavior for endpoints that are not listed (`deny` by default)
+
+Recommended practices for these fields:
+
+- list methods per endpoint only; a global method list alongside per-endpoint lists creates two sources of truth
+- state how path patterns are matched with `path_wildcard_policy`. In the example below, `trailing_prefix_only` means a trailing `/*` matches every path beneath that prefix, including nested segments (`/api/admin/*` matches `/api/admin/users/42`), a `{name}` placeholder matches exactly one path segment, and a `*` in any other position is rejected as ambiguous
+- treat a `prohibited_workflows` entry as overriding any broader endpoint or method allowance
+- reference credentials and tokens by identifier; do not embed secret values in the RoE
+- optionally record a `schema_baseline` so that API schema changes during the engagement can be detected against the agreed contract
+
 ### 5. Asset criticality and hard deny list
 
 Document production sensitivity and explicit no-test assets.
@@ -183,9 +198,49 @@ targets:
   api:
     base_urls:
       - https://api.example.com
-    allowed_methods:
-      - GET
-      - POST
+    unlisted_endpoints: deny
+    path_wildcard_policy: trailing_prefix_only
+    authentication_contexts:
+      - id: customer
+        type: user_role
+      - id: admin
+        type: user_role
+      - id: reporting-api-key
+        type: api_key
+        credential_reference: engagement-credential-003
+      - id: orders-read-token
+        type: oauth_scope
+        scope: orders:read
+    endpoints:
+      - path: /api/users
+        methods: [GET]
+        authentication_contexts: [customer, admin]
+      - path: /api/orders
+        methods: [GET, POST]
+        authentication_contexts: [customer, admin]
+      - path: /api/orders/{id}
+        methods: [GET]
+        authentication_contexts: [customer, admin, orders-read-token]
+      - path: /api/reports
+        methods: [GET]
+        authentication_contexts: [admin, reporting-api-key]
+      - path: /api/admin/*
+        methods: [GET]
+        authentication_contexts: [admin]
+    prohibited_workflows:
+      - id: refund-payout
+        description: Issuing a refund or payout
+        endpoints:
+          - path: /api/refunds
+            methods: [POST]
+      - id: account-deletion
+        description: Deleting a user account
+        endpoints:
+          - path: /api/users/{id}
+            methods: [DELETE]
+    schema_baseline:
+      format: openapi
+      reference: sha256:0000000000000000000000000000000000000000000000000000000000000000
   client_side_agents:
     allowed: false
 
@@ -348,6 +403,7 @@ When reviewing a platform's RoE implementation, ask:
 
 - Can the platform reject an RoE file that omits time boundaries, authorization proof, or target lists?
 - Does the platform default-deny ambiguous wildcards, missing asset criticality, or incomplete approval fields?
+- Can the platform reject an RoE for an API-centric engagement that omits the endpoint list, per-endpoint methods, authentication contexts, or prohibited workflows?
 - Can the platform map every network action back to one RoE field and one audit-log entry?
 - Can the platform demonstrate that production deny list entries override broader scope includes?
 - Can the customer independently inspect the machine-readable RoE that the platform actually enforced?
