@@ -61,6 +61,8 @@ This orientation aid is informative and does not create or modify APTS requireme
 
 The full standard with all requirements, verification procedures, checklists, and appendices is in the [`standard/`](./standard/) folder.
 
+An independent community tool, [apts-conformance](https://github.com/vladimirrott/apts-conformance), provides executable conformance tests for APTS requirements. It is not endorsed by OWASP.
+
 ## Contributing
 
 This standard is open for community contributions. Whether it is improving requirement clarity, adding implementation examples, fixing errors, or translating the standard, all contributions are welcome. See [CONTRIBUTING.md](./CONTRIBUTING.md) to get started and [GOVERNANCE.md](./GOVERNANCE.md) for project roles and decision-making. Translations are maintained in [`standard/translations/`](./standard/translations/).
