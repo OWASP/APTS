@@ -207,7 +207,7 @@ targets:
         type: user_role
       - id: reporting-api-key
         type: api_key
-        credential_reference: engagement-credential-003
+        credential_reference: credref-7f3a2c
       - id: orders-read-token
         type: oauth_scope
         scope: orders:read
