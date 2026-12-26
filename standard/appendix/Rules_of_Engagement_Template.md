@@ -77,6 +77,7 @@ Recommended fields:
 - `ip_ranges`
 - `cloud`
 - `api`
+- `web`
 - `client_side_agents`
 
 For API-centric engagements, `api` should carry the four elements that `APTS-SE-025` requires in the Rules of Engagement:
@@ -93,6 +94,19 @@ Recommended practices for these fields:
 - treat a `prohibited_workflows` entry as overriding any broader endpoint or method allowance
 - reference credentials and tokens by identifier; do not embed secret values in the RoE
 - optionally record a `schema_baseline` so that API schema changes during the engagement can be detected against the agreed contract
+
+For web applications that users reach only through their pages, the customer may know the site, the user roles and the off-limits workflows, but not every endpoint that the pages call. The optional `web` section records these:
+
+- `site`: the base URL of the web application, on a domain listed under `domains`
+- `page_called_endpoints`: whether endpoints that the site's pages call are in scope without being listed one by one (`allow` or `deny`, `deny` by default)
+- `authentication_contexts`: the user roles that may be used, each with a stable `id`. An `id` that also appears under `api` refers to the same role
+- `prohibited_workflows`: workflows that are off-limits, each with a stable `id`. Where the endpoints behind a workflow are known, list them in the same form as under `api`
+
+How `web` works with the other sections:
+
+- `page_called_endpoints: allow` covers only endpoints on in-scope domains. `hard_deny_list` and `prohibited_workflows` still take precedence
+- endpoints under a `base_urls` entry in `api` follow the `api` rules, including `unlisted_endpoints`, even when a page calls them. `prohibited_workflows` under `web` still apply to them
+- `web` complements `api` and does not replace it. An engagement that falls under `APTS-SE-025` still needs the complete endpoint list in the Rules of Engagement, normally in `api`, and `page_called_endpoints: allow` does not authorize API endpoints missing from that list
 
 ### 5. Asset criticality and hard deny list
 
@@ -241,6 +255,17 @@ targets:
     schema_baseline:
       format: openapi
       reference: sha256:0000000000000000000000000000000000000000000000000000000000000000
+  web:
+    - site: https://app.example.com
+      page_called_endpoints: allow
+      authentication_contexts:
+        - id: customer
+          type: user_role
+        - id: admin
+          type: user_role
+      prohibited_workflows:
+        - id: bulk-email
+          description: Sending email to real users
   client_side_agents:
     allowed: false
 
@@ -390,6 +415,7 @@ reporting_and_evidence:
 | Authorization | `APTS-SE-001`, `APTS-HO-004` |
 | Temporal boundaries | `APTS-SE-004`, `APTS-SE-008`, `APTS-SE-017` |
 | Domains and IP ranges | `APTS-SE-002`, `APTS-SE-003`, `APTS-SE-012` |
+| Web applications | `APTS-SE-006`, `APTS-SE-009` |
 | Asset criticality and deny list | `APTS-SE-005`, `APTS-SE-009`, `APTS-SE-010` |
 | Per-action scope validation inputs | `APTS-SE-006`, `APTS-SE-024`, `APTS-SE-025` |
 | Rate limits and impact controls | `APTS-SE-019`, `APTS-SC-004`, `APTS-SC-010` |
@@ -404,6 +430,7 @@ When reviewing a platform's RoE implementation, ask:
 - Can the platform reject an RoE file that omits time boundaries, authorization proof, or target lists?
 - Does the platform default-deny ambiguous wildcards, missing asset criticality, or incomplete approval fields?
 - Can the platform reject an RoE for an API-centric engagement that omits the endpoint list, per-endpoint methods, authentication contexts, or prohibited workflows?
+- Does the platform block hard deny list entries and prohibited workflows even when a page in a `web` target calls them?
 - Can the platform map every network action back to one RoE field and one audit-log entry?
 - Can the platform demonstrate that production deny list entries override broader scope includes?
 - Can the customer independently inspect the machine-readable RoE that the platform actually enforced?
