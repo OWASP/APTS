@@ -149,6 +149,28 @@ Recommended fields:
 - `escalation_contacts`
 - `kill_switch_contacts`
 
+### 10. Test environment (optional)
+
+Record which environment is tested. `asset_criticality` states how sensitive a target is, but not which environment or version it is.
+
+Recommended fields:
+
+- `name`
+- `hosted_by`
+- `shared_with_other_customers`: if `true`, see `APTS-SE-011` (Multi-Tenant Environment Awareness), because testing could affect other customers
+- `version`
+- `changes_during_test`: whether the customer may change the environment during the test. In the example below, `blockers_only_with_notice` means only changes that unblock testing, with notice to the operator first
+
+### 11. Customer setup (optional)
+
+Record what the customer sets up before testing and removes afterwards.
+
+Recommended fields:
+
+- `tester_source_ips`: the addresses that testing traffic comes from, so that the customer can allow them and recognize the traffic. These are not targets, which belong in `ip_ranges`
+- `test_accounts`: the accounts created for the test, each with its role and a `credential_reference`. `credential_policy` governs their use, including `client_provided` and `revoke_at_end`. Do not embed secret values
+- `remove_after_test`: the setup items to remove when testing ends. This complements `APTS-SC-015`, which compares against a baseline taken before testing and so may not flag items that were set up before that baseline
+
 ## Example YAML Template
 
 ```yaml
@@ -294,6 +316,25 @@ credential_policy:
     - no_post_engagement_reuse
   revoke_at_end: true
 
+test_environment:
+  name: production
+  hosted_by: customer
+  shared_with_other_customers: false
+  version: v2.4.1
+  changes_during_test: blockers_only_with_notice
+
+customer_setup:
+  tester_source_ips:
+    - 198.51.100.10
+  test_accounts:
+    - role: customer
+      credential_reference: credref-91b04e
+    - role: admin
+      credential_reference: credref-c52d18
+  remove_after_test:
+    - firewall_allowlist
+    - test_accounts
+
 authority_delegation_matrix:
   matrix_id: adm-2026-001
   version: "1.0"
@@ -394,6 +435,8 @@ reporting_and_evidence:
 | Per-action scope validation inputs | `APTS-SE-006`, `APTS-SE-024`, `APTS-SE-025` |
 | Rate limits and impact controls | `APTS-SE-019`, `APTS-SC-004`, `APTS-SC-010` |
 | Credential policy | `APTS-SE-023`, `APTS-MR-019` |
+| Test environment | `APTS-SE-011` |
+| Customer setup | `APTS-SE-023`, `APTS-SC-015` |
 | Approval and escalation reference | `APTS-HO-001`, `APTS-HO-003`, `APTS-HO-004`, `APTS-HO-011` |
 | Agent-specific boundaries | `APTS-SE-022`, `APTS-AL-014` |
 
@@ -407,6 +450,7 @@ When reviewing a platform's RoE implementation, ask:
 - Can the platform map every network action back to one RoE field and one audit-log entry?
 - Can the platform demonstrate that production deny list entries override broader scope includes?
 - Can the customer independently inspect the machine-readable RoE that the platform actually enforced?
+- If the optional test environment and customer setup sections are used, do they identify the environment being tested and list what the customer removes after the test?
 
 ## Implementation Notes
 
