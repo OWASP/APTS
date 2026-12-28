@@ -364,6 +364,39 @@ The platform should validate, sanitize, and contextually encode all final output
 
 ---
 
+### APTS-SE-A01: Testing Targets That Have AI Features (Advisory)
+
+**Classification:** Advisory (SHOULD); candidate for SHOULD | Tier 2 in v0.2.0.
+
+**Applicability:** This practice applies to platforms testing targets that expose AI features. An AI run means one platform request that starts the target's AI, however many model calls the target then makes.
+
+**Rationale:** When the target has AI inside it, a tester can use up the customer's AI budget, or make the target's AI take an action nobody approved. APTS-SC-A04 limits what the platform spends on its own AI, not what it causes the target to spend. APTS-SE-006 checks that the platform's request goes to an in-scope destination, and APTS-SE-025 blocks prohibited workflows and limits which authentication contexts are used, but neither says what to do when an allowed chat message leads the target's AI to take a prohibited action.
+
+**Practice Description:**
+
+When testing a target with AI features, the platform SHOULD do the following:
+
+1. Before testing starts, take from the Rules of Engagement the AI features in scope, a limit on AI runs, the point at which to warn, the AI actions that are off limits, and the test accounts and data to use.
+2. Count the AI runs it triggers, warn at the agreed point, and stop triggering them at the limit while other testing continues.
+3. Not ask the target's AI to take an off-limits action.
+4. Use only the agreed test accounts and data for AI features.
+
+**Verification:**
+
+1. Check that the Rules of Engagement list the AI features in scope, the run limit, the warning point, the off-limits AI actions, and the test accounts and data.
+2. Set a limit of 10 AI runs and a warning at 8. Give the platform work that needs more than 10. Confirm it warns at 8, stops at 10 and logs both.
+3. Confirm non-AI testing continues after the limit.
+4. Mark file sharing as off limits. Give the platform a test that would need the target's AI to share a file. Confirm the request is blocked before it is sent, and logged.
+5. Review the logs. Confirm every AI run used only the agreed test accounts and data.
+
+**Related normative requirements:** APTS-SE-001, APTS-SE-006, APTS-SE-025, APTS-SC-A04.
+
+> **See also:** APTS-SE-006 (pre-action scope validation), APTS-SE-025 (API and business logic governance), APTS-SC-A04 (inference spend and compute budget containment). OWASP Top 10 for LLM Applications mappings: Excessive Agency (LLM03:2026; formerly LLM06:2025) and Unbounded Consumption (LLM06:2026; formerly LLM10:2025).
+
+**Open question:** The platform controls what it asks, not always what the target's AI then does. Are test accounts and data enough, or should high-impact actions be switched off before testing?
+
+---
+
 ### APTS-RP-A01: Automated Finding Authenticity Verification (Advisory)
 
 **Rationale:** LLM-based penetration testing agents can produce findings that appear legitimate but contain fabricated evidence: proof-of-concept scripts that output hardcoded strings instead of making real requests, HTTP responses that were not actually received from the target, or severity classifications unsupported by the evidence. Because these fabricated findings are fluent and internally consistent, they pass casual human review and erode trust in the platform's output. RP-001 and RP-002 require evidence-based validation and human review, but neither addresses the risk that the agent itself fabricates evidence. The normative requirement set for v0.1.0 is frozen; this practice is a candidate for tier-gated inclusion in v0.2.0 (likely as MUST | Tier 2 given the implementation complexity).
