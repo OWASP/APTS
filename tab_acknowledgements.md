@@ -27,7 +27,7 @@ Individuals appointed to review changes for technical accuracy and consistency. 
 
 ## Contributors
 
-Individuals who made a significant contribution to the project:
+Individuals who have contributed to the project:
 
 | Name | Affiliation | Links |
 | --- | --- | --- |
