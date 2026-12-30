@@ -13,6 +13,18 @@ class LinkTargets(unittest.TestCase):
         text = "``[x](missing.md)`` and [y](real.md)"
         self.assertEqual(extract_link_targets(text), ["real.md"])
 
+    def test_escaped_backtick_does_not_hide_link(self):
+        text = r"write \` like this, see [y](real.md) and `code` end"
+        self.assertEqual(extract_link_targets(text), ["real.md"])
+
+    def test_stray_backtick_in_list_does_not_hide_link(self):
+        text = "- first item with ` stray\n- second [y](real.md) and `code` end"
+        self.assertEqual(extract_link_targets(text), ["real.md"])
+
+    def test_backslash_in_code_span_does_not_hide_link(self):
+        text = r"path `C:\` see [a](missing.md) and `x`"
+        self.assertEqual(extract_link_targets(text), ["missing.md"])
+
     def test_query_string_is_not_part_of_path(self):
         resolved = resolve_local_target(Path("README.md"), "README.md?plain=1#L10")
         self.assertTrue(resolved.name == "README.md")

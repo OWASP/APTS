@@ -61,12 +61,58 @@ def resolve_local_target(source_file: Path, target: str) -> Path | None:
     return (repo_path(source_file).parent / decoded_path).resolve()
 
 
-INLINE_CODE_PATTERN = re.compile(r"(`+)((?:(?!\n[ \t]*\n).)+?)\1", re.DOTALL)
+LIST_ITEM_PATTERN = re.compile(r"\n[ \t]*(?:[-*+]|\d+[.)])[ \t]")
+BLANK_LINE_PATTERN = re.compile(r"\n[ \t]*\n")
+
+
+def strip_inline_code(text: str) -> str:
+    # Remove `code` spans. An escaped backtick is plain text, and a stray
+    # backtick must not pair with one in a later list item or paragraph,
+    # because that would hide a real link between them.
+    out = []
+    i = 0
+    while i < len(text):
+        if text[i] == "\\" and i + 1 < len(text):
+            out.append(text[i : i + 2])
+            i += 2
+            continue
+        if text[i] != "`":
+            out.append(text[i])
+            i += 1
+            continue
+        j = i
+        while j < len(text) and text[j] == "`":
+            j += 1
+        ticks = text[i:j]
+        close = -1
+        k = j
+        while k < len(text):
+            if text[k] == "`":
+                m = k
+                while m < len(text) and text[m] == "`":
+                    m += 1
+                if m - k == len(ticks):
+                    close = k
+                    break
+                k = m
+                continue
+            k += 1
+        if close == -1:
+            out.append(ticks)
+            i = j
+            continue
+        inner = text[j:close]
+        if BLANK_LINE_PATTERN.search(inner) or LIST_ITEM_PATTERN.search(inner):
+            out.append(ticks)
+            i = j
+            continue
+        i = close + len(ticks)
+    return "".join(out)
 
 
 def extract_link_targets(markdown_text: str) -> list[str]:
     # Links shown inside `code` are examples, not links to check.
-    text = INLINE_CODE_PATTERN.sub("", markdown_text)
+    text = strip_inline_code(markdown_text)
     targets = [match.group(1) for match in MARKDOWN_LINK_PATTERN.finditer(text)]
     targets.extend(match.group(1) for match in HTML_LINK_PATTERN.finditer(text))
     return targets
