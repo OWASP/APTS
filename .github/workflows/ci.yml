@@ -59,6 +59,10 @@ jobs:
           else
             echo "No scripts directory found. Skipping ruff."
           fi
+      - name: Run Python unit tests
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s scripts -p 'test_*.py'
       - name: Validate YAML files
         run: |
           set -euo pipefail
