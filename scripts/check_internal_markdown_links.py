@@ -87,9 +87,6 @@ def strip_inline_code(text: str) -> str:
         close = -1
         k = j
         while k < len(text):
-            if text[k] == "\\" and k + 1 < len(text):
-                k += 2
-                continue
             if text[k] == "`":
                 m = k
                 while m < len(text) and text[m] == "`":
