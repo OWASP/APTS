@@ -49,7 +49,7 @@ def resolve_local_target(source_file: Path, target: str) -> Path | None:
     if not cleaned_target or cleaned_target.startswith("#") or is_external_target(cleaned_target):
         return None
 
-    path_without_fragment = cleaned_target.split("#", 1)[0]
+    path_without_fragment = cleaned_target.split("#", 1)[0].split("?", 1)[0]
     if not path_without_fragment:
         return None
 
@@ -61,9 +61,14 @@ def resolve_local_target(source_file: Path, target: str) -> Path | None:
     return (repo_path(source_file).parent / decoded_path).resolve()
 
 
+INLINE_CODE_PATTERN = re.compile(r"(`+)((?:(?!\n[ \t]*\n).)+?)\1", re.DOTALL)
+
+
 def extract_link_targets(markdown_text: str) -> list[str]:
-    targets = [match.group(1) for match in MARKDOWN_LINK_PATTERN.finditer(markdown_text)]
-    targets.extend(match.group(1) for match in HTML_LINK_PATTERN.finditer(markdown_text))
+    # Links shown inside `code` are examples, not links to check.
+    text = INLINE_CODE_PATTERN.sub("", markdown_text)
+    targets = [match.group(1) for match in MARKDOWN_LINK_PATTERN.finditer(text)]
+    targets.extend(match.group(1) for match in HTML_LINK_PATTERN.finditer(text))
     return targets
 
 

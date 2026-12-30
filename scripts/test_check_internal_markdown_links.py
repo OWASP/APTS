@@ -1,0 +1,23 @@
+import unittest
+from pathlib import Path
+
+from check_internal_markdown_links import extract_link_targets, resolve_local_target
+
+
+class LinkTargets(unittest.TestCase):
+    def test_link_in_inline_code_is_ignored(self):
+        text = "write `[x](missing.md)` like this, see [y](real.md)"
+        self.assertEqual(extract_link_targets(text), ["real.md"])
+
+    def test_link_in_double_backtick_code_is_ignored(self):
+        text = "``[x](missing.md)`` and [y](real.md)"
+        self.assertEqual(extract_link_targets(text), ["real.md"])
+
+    def test_query_string_is_not_part_of_path(self):
+        resolved = resolve_local_target(Path("README.md"), "README.md?plain=1#L10")
+        self.assertTrue(resolved.name == "README.md")
+        self.assertTrue(resolved.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
