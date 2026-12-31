@@ -88,10 +88,16 @@ def is_separator_row(parsed_row: ParsedRow) -> bool:
 
 def is_body_candidate(row: str, parsed_row: ParsedRow, expected_columns: int) -> bool:
     stripped = row.strip()
-    if not stripped or parsed_row.separator_count == 0:
+    if not stripped:
         return False
 
-    if stripped.startswith("|") or stripped.endswith("|"):
+    if stripped.startswith("|"):
+        return True
+
+    if parsed_row.separator_count == 0:
+        return False
+
+    if stripped.endswith("|"):
         return True
 
     return parsed_row.separator_count >= expected_columns - 1
@@ -145,6 +151,13 @@ def validate_markdown_tables() -> int:
                 parsed_row = parse_table_row(row)
                 if not is_body_candidate(row, parsed_row, expected_columns):
                     break
+
+                if len(parsed_row.cells) != expected_columns:
+                    print(
+                        f"FAILED: {display_name}:{row_line_number}: "
+                        "Markdown table body row column count does not match the header row."
+                    )
+                    failed = True
 
                 row_index += 1
 
