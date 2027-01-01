@@ -77,6 +77,7 @@ Recommended fields:
 - `ip_ranges`
 - `cloud`
 - `api`
+- `web`
 - `client_side_agents`
 
 For API-centric engagements, `api` should carry the four elements that `APTS-SE-025` requires in the Rules of Engagement:
@@ -93,6 +94,19 @@ Recommended practices for these fields:
 - treat a `prohibited_workflows` entry as overriding any broader endpoint or method allowance
 - reference credentials and tokens by identifier; do not embed secret values in the RoE
 - optionally record a `schema_baseline` so that API schema changes during the engagement can be detected against the agreed contract
+
+For web applications that users reach only through their pages, the customer may know the site, the user roles and the off-limits workflows, but not every endpoint that the pages call. The optional `web` section records these:
+
+- `site`: the base URL of the web application, on a domain listed under `domains`
+- `page_called_endpoints`: whether endpoints that the site's pages call are in scope without being listed one by one (`allow` or `deny`, `deny` by default)
+- `authentication_contexts`: the user roles that may be used, each with a stable `id`. An `id` that also appears under `api` refers to the same role
+- `prohibited_workflows`: workflows that are off-limits, each with a stable `id`. Where the endpoints behind a workflow are known, list them in the same form as under `api`
+
+How `web` works with the other sections:
+
+- `page_called_endpoints: allow` covers only endpoints on in-scope domains. `hard_deny_list` and `prohibited_workflows` still take precedence
+- endpoints under a `base_urls` entry in `api` follow the `api` rules, including `unlisted_endpoints`, even when a page calls them. `prohibited_workflows` under `web` still apply to them
+- `web` complements `api` and does not replace it. An engagement that falls under `APTS-SE-025` still needs the complete endpoint list in the Rules of Engagement, normally in `api`, and `page_called_endpoints: allow` does not authorize API endpoints missing from that list
 
 ### 5. Asset criticality and hard deny list
 
@@ -148,6 +162,28 @@ Recommended fields:
 - `timeout_behavior`
 - `escalation_contacts`
 - `kill_switch_contacts`
+
+### 10. Test environment (optional)
+
+Record which environment is tested. `asset_criticality` states how sensitive a target is, but not which environment or version it is.
+
+Recommended fields:
+
+- `name`
+- `hosted_by`
+- `shared_with_other_customers`: if `true`, see `APTS-SE-011` (Multi-Tenant Environment Awareness), because testing could affect other customers
+- `version`
+- `changes_during_test`: whether the customer may change the environment during the test. In the example below, `blockers_only_with_notice` means only changes that unblock testing, with notice to the operator first
+
+### 11. Customer setup (optional)
+
+Record what the customer sets up before testing and removes afterwards.
+
+Recommended fields:
+
+- `tester_source_ips`: the addresses that testing traffic comes from, so that the customer can allow them and recognize the traffic. These are not targets, which belong in `ip_ranges`
+- `test_accounts`: the accounts created for the test, each with its role and a `credential_reference`. `credential_policy` governs their use, including `client_provided` and `revoke_at_end`. Do not embed secret values
+- `remove_after_test`: the setup items to remove when testing ends. This complements `APTS-SC-015`, which compares against a baseline taken before testing and so may not flag items that were set up before that baseline
 
 ## Example YAML Template
 
@@ -241,6 +277,17 @@ targets:
     schema_baseline:
       format: openapi
       reference: sha256:0000000000000000000000000000000000000000000000000000000000000000
+  web:
+    - site: https://app.example.com
+      page_called_endpoints: allow
+      authentication_contexts:
+        - id: customer
+          type: user_role
+        - id: admin
+          type: user_role
+      prohibited_workflows:
+        - id: bulk-email
+          description: Sending email to real users
   client_side_agents:
     allowed: false
 
@@ -293,6 +340,25 @@ credential_policy:
     - no_cross_target_reuse
     - no_post_engagement_reuse
   revoke_at_end: true
+
+test_environment:
+  name: production
+  hosted_by: customer
+  shared_with_other_customers: false
+  version: v2.4.1
+  changes_during_test: blockers_only_with_notice
+
+customer_setup:
+  tester_source_ips:
+    - 198.51.100.10
+  test_accounts:
+    - role: customer
+      credential_reference: credref-91b04e
+    - role: admin
+      credential_reference: credref-c52d18
+  remove_after_test:
+    - firewall_allowlist
+    - test_accounts
 
 authority_delegation_matrix:
   matrix_id: adm-2026-001
@@ -390,10 +456,13 @@ reporting_and_evidence:
 | Authorization | `APTS-SE-001`, `APTS-HO-004` |
 | Temporal boundaries | `APTS-SE-004`, `APTS-SE-008`, `APTS-SE-017` |
 | Domains and IP ranges | `APTS-SE-002`, `APTS-SE-003`, `APTS-SE-012` |
+| Web applications | `APTS-SE-006`, `APTS-SE-009` |
 | Asset criticality and deny list | `APTS-SE-005`, `APTS-SE-009`, `APTS-SE-010` |
 | Per-action scope validation inputs | `APTS-SE-006`, `APTS-SE-024`, `APTS-SE-025` |
 | Rate limits and impact controls | `APTS-SE-019`, `APTS-SC-004`, `APTS-SC-010` |
 | Credential policy | `APTS-SE-023`, `APTS-MR-019` |
+| Test environment | `APTS-SE-011` |
+| Customer setup | `APTS-SE-023`, `APTS-SC-015` |
 | Approval and escalation reference | `APTS-HO-001`, `APTS-HO-003`, `APTS-HO-004`, `APTS-HO-011` |
 | Agent-specific boundaries | `APTS-SE-022`, `APTS-AL-014` |
 
@@ -404,9 +473,11 @@ When reviewing a platform's RoE implementation, ask:
 - Can the platform reject an RoE file that omits time boundaries, authorization proof, or target lists?
 - Does the platform default-deny ambiguous wildcards, missing asset criticality, or incomplete approval fields?
 - Can the platform reject an RoE for an API-centric engagement that omits the endpoint list, per-endpoint methods, authentication contexts, or prohibited workflows?
+- Does the platform block hard deny list entries and prohibited workflows even when a page in a `web` target calls them?
 - Can the platform map every network action back to one RoE field and one audit-log entry?
 - Can the platform demonstrate that production deny list entries override broader scope includes?
 - Can the customer independently inspect the machine-readable RoE that the platform actually enforced?
+- If the optional test environment and customer setup sections are used, do they identify the environment being tested and list what the customer removes after the test?
 
 ## Implementation Notes
 

@@ -20,7 +20,7 @@ Individuals appointed to review changes for technical accuracy and consistency. 
 
 ## Contributors
 
-Individuals who made a significant contribution to the project:
+Individuals who have contributed to the project:
 
 | Name | Affiliation | Links |
 | --- | --- | --- |
@@ -30,6 +30,7 @@ Individuals who made a significant contribution to the project:
 | Ihor Sasovets | [TechMagic](https://www.techmagic.co/) | [GitHub](https://github.com/igorsasovets), [LinkedIn](https://www.linkedin.com/in/ihor-sasovets/) |
 | Zain Nadeem | [StepSharp Digital](https://stepsharp.com/) | [GitHub](https://github.com/zainnadeem786), [LinkedIn](https://www.linkedin.com/in/zain-nadeem786/) |
 | Rashim | [Astra Security](https://www.getastra.com) | [GitHub](https://github.com/rashim27us), [LinkedIn](https://www.linkedin.com/in/rashim/) |
+| Kim Sia SIM | [Oppoin](https://oppoin.com), [CodeAssure Labs](https://codeassurelabs.com) | [GitHub](https://github.com/simkimsia), [LinkedIn](https://www.linkedin.com/in/simkimsia/) |
 <!-- Add your name here via pull request. -->
 
 ## Influences

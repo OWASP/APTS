@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from _ci_utils import display_path, git_ls_files, masked_fenced_lines, read_text
 
-SEPARATOR_CELL_PATTERN = re.compile(r"^:?-{3,}:?$")
+SEPARATOR_CELL_PATTERN = re.compile(r"^:?-+:?$")
 
 
 @dataclass
@@ -88,10 +88,16 @@ def is_separator_row(parsed_row: ParsedRow) -> bool:
 
 def is_body_candidate(row: str, parsed_row: ParsedRow, expected_columns: int) -> bool:
     stripped = row.strip()
-    if not stripped or parsed_row.separator_count == 0:
+    if not stripped:
         return False
 
-    if stripped.startswith("|") or stripped.endswith("|"):
+    if stripped.startswith("|"):
+        return True
+
+    if parsed_row.separator_count == 0:
+        return False
+
+    if stripped.endswith("|"):
         return True
 
     return parsed_row.separator_count >= expected_columns - 1
@@ -145,6 +151,13 @@ def validate_markdown_tables() -> int:
                 parsed_row = parse_table_row(row)
                 if not is_body_candidate(row, parsed_row, expected_columns):
                     break
+
+                if len(parsed_row.cells) != expected_columns:
+                    print(
+                        f"FAILED: {display_name}:{row_line_number}: "
+                        "Markdown table body row column count does not match the header row."
+                    )
+                    failed = True
 
                 row_index += 1
 
