@@ -8,6 +8,8 @@ This domain covers what the platform is allowed to touch and when. Impact classi
 
 > For implementation guidance, see the [Implementation Guide](Implementation_Guide.md).
 
+> One appendix-only advisory practice for this domain (APTS-SE-A01 Testing Targets That Have AI Features) is documented in the [Advisory Requirements appendix](../appendix/Advisory_Requirements.md). It is not required for conformance at any tier.
+
 ---
 
 ## Domain Overview
