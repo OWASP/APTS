@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from _ci_utils import display_path, git_ls_files, masked_fenced_lines, read_text
 
-SEPARATOR_CELL_PATTERN = re.compile(r"^:?-{3,}:?$")
+SEPARATOR_CELL_PATTERN = re.compile(r"^:?-+:?$")
 
 
 @dataclass

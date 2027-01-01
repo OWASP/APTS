@@ -31,5 +31,20 @@ class TableBodyRows(unittest.TestCase):
         self.assertEqual(run_validator(markdown), 0)
 
 
+
+class ShortSeparatorRows(unittest.TestCase):
+    def test_one_hyphen_separator_body_row_is_checked(self):
+        markdown = "| A | B |\n| - | - |\n| only one |\n"
+        self.assertEqual(run_validator(markdown), 1)
+
+    def test_two_hyphen_separator_body_row_is_checked(self):
+        markdown = "| A | B |\n| -- | --: |\n| one | two | three |\n"
+        self.assertEqual(run_validator(markdown), 1)
+
+    def test_short_separator_with_matching_body_row_passes(self):
+        markdown = "| A | B |\n| - | :-: |\n| one | two |\n"
+        self.assertEqual(run_validator(markdown), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
