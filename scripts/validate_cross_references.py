@@ -24,9 +24,9 @@ def main() -> int:
         defs = re.findall(r"^#{2,4}\s+(APTS-[A-Z]{2}-[A-Z0-9]{3}):", content, re.MULTILINE)
         valid_reqs.update(defs)
         
-        # Match table definitions like "| APTS-RP-001 |"
-        table_defs = re.findall(r"\|\s*(APTS-[A-Z]{2}-[A-Z0-9]{3})\s*\|", content)
-        valid_reqs.update(table_defs)
+        # Only headings define a requirement. An ID in a table is a
+        # reference to check, not a definition, so a typo in a table
+        # cannot make itself valid.
 
     if not valid_reqs:
         print("Error: No requirements found to validate against.", file=sys.stderr)
