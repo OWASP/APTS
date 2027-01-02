@@ -25,6 +25,10 @@ class LinkTargets(unittest.TestCase):
         text = r"path `C:\` see [a](missing.md) and `x`"
         self.assertEqual(extract_link_targets(text), ["missing.md"])
 
+    def test_protocol_relative_link_is_not_a_local_file(self):
+        resolved = resolve_local_target(Path("README.md"), "//example.com/page")
+        self.assertIsNone(resolved)
+
     def test_query_string_is_not_part_of_path(self):
         resolved = resolve_local_target(Path("README.md"), "README.md?plain=1#L10")
         self.assertTrue(resolved.name == "README.md")
