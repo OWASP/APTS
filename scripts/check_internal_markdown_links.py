@@ -40,7 +40,13 @@ def extract_target(raw_target: str) -> str:
 def is_external_target(target: str) -> bool:
     lowered = target.lower()
     parsed = urlparse(target)
-    return lowered.startswith(EXTERNAL_SCHEMES) or bool(parsed.scheme)
+    # A protocol-relative target like //example.com/page has no scheme,
+    # but it still points at another host, not at a file in this repo.
+    return (
+        lowered.startswith(EXTERNAL_SCHEMES)
+        or target.startswith("//")
+        or bool(parsed.scheme)
+    )
 
 
 def resolve_local_target(source_file: Path, target: str) -> Path | None:
