@@ -30,6 +30,14 @@ class TableBodyRows(unittest.TestCase):
         markdown = "| A | B |\n| --- | --- |\n| a \\| b | `x|y` |\n"
         self.assertEqual(run_validator(markdown), 0)
 
+    def test_escaped_backtick_does_not_start_code_span(self):
+        markdown = "| A | B |\n| --- | --- |\n| a \\` b | c |\n"
+        self.assertEqual(run_validator(markdown), 0)
+
+    def test_escaped_backslash_before_code_span_still_hides_pipe(self):
+        markdown = "| A | B |\n| --- | --- |\n| a \\\\`x|y` | c |\n"
+        self.assertEqual(run_validator(markdown), 0)
+
 
 
 class ShortSeparatorRows(unittest.TestCase):
