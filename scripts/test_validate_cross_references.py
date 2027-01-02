@@ -36,6 +36,27 @@ class CrossReferences(unittest.TestCase):
         markdown = "## APTS-SE-001: Real requirement\n\nSee APTS-ZZ-999.\n"
         self.assertEqual(run_validator(markdown), 1)
 
+    def test_heading_in_fenced_example_does_not_define_requirement(self):
+        markdown = (
+            "## APTS-SE-001: Real requirement\n\n"
+            "Example of the heading format:\n\n"
+            "```markdown\n"
+            "## APTS-ZZ-999: Example only\n"
+            "```\n\n"
+            "See APTS-ZZ-999 for details.\n"
+        )
+        self.assertEqual(run_validator(markdown), 1)
+
+    def test_placeholder_id_in_fenced_example_is_not_checked(self):
+        markdown = (
+            "## APTS-SE-001: Real requirement\n\n"
+            "Example claim:\n\n"
+            "```json\n"
+            '{"requirement": "APTS-XX-000"}\n'
+            "```\n"
+        )
+        self.assertEqual(run_validator(markdown), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
