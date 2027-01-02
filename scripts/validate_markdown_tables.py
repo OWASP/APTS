@@ -39,6 +39,12 @@ def parse_table_row(row: str) -> ParsedRow:
                 run_end += 1
 
             run_length = run_end - index
+            if backslash_run % 2 == 1:
+                current.append(text[index:run_end])
+                backslash_run = 0
+                index = run_end
+                continue
+
             if code_delimiter_length == 0:
                 code_delimiter_length = run_length
             elif run_length == code_delimiter_length:
